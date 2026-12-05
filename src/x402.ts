@@ -8,22 +8,32 @@
  *
  * The @x402/concordium package (v2.33.0) ships exact/client,
  * exact/facilitator and exact/server modules. Its native helpers are wired
- * in on 7 Dec, right after the package install (currently blocked pending
- * a user tap on the install step). Until then this module speaks the
+ * in on 7 Dec (package installed 5 Des). Until then this module speaks the
  * standard x402 facilitator HTTP protocol, which is the same interface the
  * package's facilitator exposes.
+ *
+ * Wiring notes for 7 Dec (verified from the installed package source):
+ * - The client's createPaymentPayload requires
+ *   requirements.extra.feePayer (facilitator's fee-payer address) and
+ *   reads requirements.amount (x402 v2 field); this module's
+ *   PaymentRequirements still uses the v1-style maxAmountRequired —
+ *   align both when the native helpers are wired in.
+ * - Native CCD asset identifier is "CCD"; default USD asset is USDR.
  *
  * Price: 1 test-CCD per answer. Sponsored transactions mean the asker
  * pays no gas — only the 1 test-CCD answer price.
  */
-import { ANSWER_PRICE_MICRO_CCD, X402_FACILITATOR_URL, AGENT_ACCOUNT } from "./config.ts";
+import { ANSWER_PRICE_MICRO_CCD, X402_FACILITATOR_URL, AGENT_ACCOUNT } from "./config.js";
+import { CONCORDIUM_TESTNET_CAIP2 } from "@x402/concordium";
 
 /**
  * Network identifier for Concordium testnet in x402.
- * TODO(7 Dec): confirm the exact string from @x402/concordium after
- * install (the package defines it; do not guess it into production).
+ * Verified 5 Des 2026 from the installed @x402/concordium@2.33.0
+ * (CONCORDIUM_TESTNET_CAIP2, CAIP-2; README "Supported Networks" table
+ * confirms the same string). The earlier placeholder
+ * "concordium-testnet" was WRONG and is replaced by this constant.
  */
-export const X402_NETWORK = "concordium-testnet";
+export const X402_NETWORK = CONCORDIUM_TESTNET_CAIP2;
 
 export interface PaymentRequirements {
   scheme: "exact";

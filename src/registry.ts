@@ -15,7 +15,7 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { AGENT_ACCOUNT, AGENT_BADGE, AGENT_CARD_URL, AGENT_DID, AGENT_TOKEN_ID, explorerAccountUrl } from "./config.ts";
+import { AGENT_ACCOUNT, AGENT_BADGE, AGENT_CARD_URL, AGENT_DID, AGENT_TOKEN_ID, explorerAccountUrl } from "./config.js";
 
 export interface AgentIdentity {
   tokenId: string;

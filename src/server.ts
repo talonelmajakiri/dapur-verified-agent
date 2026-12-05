@@ -17,11 +17,11 @@
  */
 import express from "express";
 import { join } from "node:path";
-import { PORT, NETWORK, AGENT_ACCOUNT } from "./config.ts";
-import { findRecipe, renderAnswer } from "./recipes.ts";
-import { appendAudit, chainHead, readLog, sha256Hex, verifyChain } from "./audit.ts";
-import { agentStatus } from "./registry.ts";
-import { buildPaymentRequirements, settlePayment, verifyPayment } from "./x402.ts";
+import { PORT, NETWORK, AGENT_ACCOUNT } from "./config.js";
+import { findRecipe, renderAnswer } from "./recipes.js";
+import { appendAudit, chainHead, readLog, sha256Hex, verifyChain } from "./audit.js";
+import { agentStatus } from "./registry.js";
+import { buildPaymentRequirements, settlePayment, verifyPayment } from "./x402.js";
 
 const app = express();
 app.use(express.json());
