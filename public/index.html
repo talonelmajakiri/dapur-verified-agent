@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dapur Verified — Agen Masak Terverifikasi</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+  h1 { font-size: 1.4rem; }
+  .badge { display: inline-block; background: #0b6e4f; color: #fff; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.85rem; }
+  .badge.pending { background: #8a6d00; }
+  input, button { font-size: 1rem; padding: 0.6rem; }
+  input { width: 70%; }
+  pre { white-space: pre-wrap; background: #f6f6f6; padding: 1rem; border-radius: 8px; }
+  #status { color: #555; font-size: 0.9rem; }
+  small { color: #666; }
+</style>
+</head>
+<body>
+<h1>🍳 Dapur Verified</h1>
+<p>Agen masak berbahasa Indonesia dari <strong>Dapur Apple Chery</strong> — setiap jawaban
+dibuktikan badge terverifikasi dan dicatat di audit log Concordium testnet.</p>
+<p id="agentLine"><span class="badge pending">Badge: menunggu registrasi (6 Des)</span></p>
+<p>
+  <input id="q" type="text" placeholder="Contoh: gimana bikin rendang sapi yang empuk?" />
+  <button id="askBtn">Tanya (1 test-CCD)</button>
+</p>
+<p id="status"></p>
+<pre id="answer" hidden></pre>
+<h2>Riwayat audit</h2>
+<pre id="audit">Memuat…</pre>
+<p><small>Testnet only. Harga: 1 test-CCD per jawaban, sponsored transaction (tanpa gas).
+Jawaban hanya dari basis resep Dapur Apple Chery.</small></p>
+<script>
+const $ = (id) => document.getElementById(id);
+async function loadAgent() {
+  const r = await fetch('/agent'); const a = await r.json();
+  $('agentLine').innerHTML = a.registered
+    ? '<span class="badge">✓ Verified by Concordium</span> DID: ' + a.did + ' · Token: ' + a.tokenId
+    : '<span class="badge pending">Badge: menunggu registrasi (6 Des)</span>';
+}
+async function loadAudit() {
+  const r = await fetch('/audit'); const a = await r.json();
+  $('audit').textContent = a.count === 0
+    ? 'Belum ada jawaban tercatat.'
+    : a.entries.map(e => '#' + e.seq + ' · ' + e.question + ' · tx ' + e.paymentTxHash.slice(0, 18) + '… · ' + e.hash.slice(0, 12) + '…').join('\n')
+      + '\nChain head: ' + (a.head || '-') + ' · valid: ' + a.chainValid;
+}
+$('askBtn').onclick = async () => {
+  const question = $('q').value.trim();
+  if (!question) return;
+  $('status').textContent = 'Mengirim pertanyaan…';
+  $('answer').hidden = true;
+  const r = await fetch('/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ question }) });
+  const data = await r.json();
+  if (r.status === 402) {
+    // x402 client signing (exact scheme, @x402/concordium) dihubungkan 7 Des.
+    $('status').textContent = 'Perlu bayar 1 test-CCD dulu (402 Payment Required). ' +
+      'Alur bayar x402 sedang dihubungkan — demo penuh 7 Des. ' +
+      'Detail: ' + JSON.stringify(data.accepts ? data.accepts[0] : data);
+  } else if (r.ok) {
+    $('status').textContent = 'Terbayar ✓ tx ' + data.paid.txHash + ' · audit #' + data.audit.seq;
+    $('answer').textContent = data.answer;
+    $('answer').hidden = false;
+    loadAudit();
+  } else {
+    $('status').textContent = 'Gagal: ' + JSON.stringify(data);
+  }
+};
+loadAgent(); loadAudit();
+</script>
+</body>
+</html>
